@@ -76,7 +76,7 @@ export default function Endpoints() {
       {endpoints.map((ep) => (
         <div key={ep.id} className={'panel endpoint' + (ep.active ? '' : ' paused')}>
           <div className="title-row">
-            <span className="mono strong truncate">{ep.url}</span>
+            <span className="mono strong">{ep.url}</span>
             {!ep.active && <span className="badge pending">Paused</span>}
           </div>
           {ep.description && <p className="muted">{ep.description}</p>}

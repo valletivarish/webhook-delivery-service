@@ -4,6 +4,21 @@ If your app has to send webhooks to customers, it's harder than one HTTP call. T
 
 It comes with a small React dashboard that shows deliveries as they happen.
 
+![Live overview](docs/1-overview-live.jpg)
+
+<details>
+<summary>More screenshots</summary>
+
+A failing delivery being retried on its schedule (30s, 2m, 10m, 30m...):
+
+![Delivery retries](docs/3-delivery-retries.jpg)
+
+![Deliveries](docs/2-deliveries.jpg)
+
+![Endpoints](docs/4-endpoints.jpg)
+
+</details>
+
 ## Running it
 
 You need Docker.
