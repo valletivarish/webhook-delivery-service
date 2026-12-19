@@ -1,0 +1,46 @@
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: webhook-delivery-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5442/webhooks}
+    username: ${DB_USER:webhooks}
+    password: ${DB_PASSWORD:webhooks}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:29092}
+    producer:
+      acks: all
+    consumer:
+      group-id: webhook-fanout
+      auto-offset-reset: earliest
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+webhooks:
+  topic: webhook-events
+  request-timeout: 10s
+  batch-size: 50
+  # wait before each retry; after the last one the delivery is marked DEAD (about 22h in total)
+  retry-delays: 30s,2m,10m,30m,1h,3h,6h,12h
+  demo-receiver: ${DEMO_RECEIVER:true}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5174,http://localhost:3002}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+logging:
+  level:
+    org.apache.kafka: warn
