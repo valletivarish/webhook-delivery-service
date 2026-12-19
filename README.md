@@ -1,9 +1,11 @@
-# order-fulfillment-platform
+# webhook-delivery-service
 
 Still building this one.
 
-It's a set of small Spring Boot services that handle an online order from start to finish: order, inventory, payment, shipping and notifications. They talk to each other through Kafka instead of calling each other directly.
+If your app needs to send webhooks to customers, you quickly find out it's harder than one HTTP call. Their server is down, it times out, it returns 500 for an hour, or it gets the same event twice and charges someone twice.
 
-The part I actually care about is what happens when something fails halfway. If payment fails after stock is reserved, the stock has to be released again. I'm handling that with a saga, and using the outbox pattern so a service never saves to its database and then forgets to publish the event.
+This service takes that off your hands. Your app sends it an event once, and it delivers it to every subscribed URL. It retries with backoff, signs each request so the receiver can check it came from you, and parks anything that keeps failing so you can look at it and replay it later.
 
-Planned stack: Java 21, Spring Boot 3, Kafka, Postgres, Redis, Resilience4j, Docker Compose, Testcontainers, GitHub Actions. Tracing with OpenTelemetry and Grafana once the basic flow works.
+How it works, roughly: the API saves the event and an outbox row in the same Postgres transaction. A relay publishes it to Kafka, and delivery workers pick it up and call the endpoints. Every attempt is recorded, so you can see exactly what was sent and what came back.
+
+Planned stack: Java 21, Spring Boot 3, Kafka, Postgres, Flyway, Redis, Docker Compose, Testcontainers, GitHub Actions.
