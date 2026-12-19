@@ -1,34 +1,9 @@
-# Order Fulfillment Platform
+# order-fulfillment-platform
 
-Event-driven microservices for an e-commerce order flow: order → inventory → payment → shipping, kept consistent across services without distributed transactions.
+Still building this one.
 
-> Status: in progress.
+It's a set of small Spring Boot services that handle an online order from start to finish: order, inventory, payment, shipping and notifications. They talk to each other through Kafka instead of calling each other directly.
 
-## Architecture (planned)
+The part I actually care about is what happens when something fails halfway. If payment fails after stock is reserved, the stock has to be released again. I'm handling that with a saga, and using the outbox pattern so a service never saves to its database and then forgets to publish the event.
 
-```
-            ┌──────────────┐   order.created    ┌──────────────────┐
- client ──▶ │ order-service│ ─────────────────▶ │ inventory-service│
-            └──────┬───────┘                    └────────┬─────────┘
-                   ▲          Kafka (saga events)        │ stock.reserved
-                   │                                     ▼
-            ┌──────┴───────┐   payment.completed ┌──────────────────┐
-            │notification- │ ◀────────────────── │ payment-service  │
-            │   service    │                     └────────┬─────────┘
-            └──────────────┘                              ▼
-                                                 ┌──────────────────┐
-                                                 │ shipping-service │
-                                                 └──────────────────┘
-```
-
-## Key engineering problems
-
-- **Saga (choreography)** with compensating actions when any step fails
-- **Transactional outbox** so DB writes and Kafka events never diverge
-- **Idempotent consumers and APIs** (idempotency keys, deduplication)
-- **Resilience**: retries, circuit breakers, dead-letter topics (Resilience4j)
-- **Observability**: distributed tracing across services (OpenTelemetry → Grafana)
-
-## Stack
-
-Java 21 · Spring Boot 3 · Apache Kafka · PostgreSQL · Flyway · Redis · Resilience4j · Docker Compose · Kubernetes · OpenTelemetry · Prometheus · Grafana · JUnit 5 · Testcontainers · GitHub Actions
+Planned stack: Java 21, Spring Boot 3, Kafka, Postgres, Redis, Resilience4j, Docker Compose, Testcontainers, GitHub Actions. Tracing with OpenTelemetry and Grafana once the basic flow works.
